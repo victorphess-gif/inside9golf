@@ -1,0 +1,1866 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inside 9 Golf — Mobile simulator, Willamette Valley and beyond</title>
+<meta name="description" content="Premium, all-inclusive mobile golf simulator brought to your wedding, corporate event, or party across the Willamette Valley and beyond.">
+<link rel="icon" type="image/png" href="logo.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Onest:wght@300;400;500;600;700&display=swap">
+
+<style>
+:root{
+  /* palette — locked to the Inside 9 brand colors */
+  --white:        #ffffff;
+  --green:        #146842;   /* brand green: rgb(20 104 66) */
+  --gold:         #e7cd84;   /* brand gold:  rgb(231 205 132) */
+  --green-deep:   #0a3b25;   /* darker variant for dark surfaces */
+  --green-soft:   #2a8a5b;   /* lighter variant for hover/active */
+  --gold-deep:    #b8951f;   /* deeper, more saturated gold for text on white */
+  --gold-soft:    #f1dfa9;   /* even lighter gold for dark backgrounds */
+
+  --paper:        var(--white);
+  --paper-deep:   #f7f5ee;   /* slight cream tint for elevated surfaces */
+  --ink:          #0c1f15;   /* near-black with green tint */
+  --ink-soft:     #1c2e24;
+  --pine:         var(--green);
+  --pine-deep:    var(--green-deep);
+  --moss:         var(--green-soft);
+  /* "rust" variables hold the brand gold (kept for variable continuity).
+     #e7cd84 is too pale to read as text on pure white — so the text accent
+     uses a deeper variant of the same hue, and #e7cd84 itself appears in
+     the brand mark, dark-background accents, and decorative surfaces. */
+  --rust:         var(--gold-deep);   /* readable gold accent on white */
+  --rust-deep:    #8e6f17;            /* darker still, for hover/pressed */
+  --rust-soft:    var(--gold);        /* exact brand gold on dark backgrounds */
+  --muted:        #5f6862;
+  --line:         #dcd9d0;
+  --line-strong:  #b5b0a3;
+  --grain:        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.07  0 0 0 0 0.04  0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* type */
+  --display: 'Faculty Glyphic', 'Times New Roman', serif;
+  --body:    'Onest', system-ui, sans-serif;
+
+  /* fluid scale (1.333) */
+  --t-eyebrow: 0.74rem;
+  --t-meta:    0.82rem;
+  --t-body:    1rem;
+  --t-lede:    clamp(1.08rem, 0.95rem + 0.55vw, 1.35rem);
+  --t-h3:      clamp(1.35rem, 1.05rem + 1.2vw, 1.85rem);
+  --t-h2:      clamp(2.1rem, 1.4rem + 3.2vw, 3.6rem);
+  --t-h1:      clamp(3.2rem, 2rem + 5.8vw, 6.4rem);
+  --t-display: clamp(6rem, 4rem + 9vw, 11rem);
+
+  /* spacing */
+  --s-1: 4px;  --s-2: 8px;   --s-3: 12px;  --s-4: 16px;
+  --s-5: 24px; --s-6: 32px;  --s-7: 48px;  --s-8: 64px;
+  --s-9: 96px; --s-10:144px; --s-11:192px;
+
+  --wrap: 1240px;
+  --col-pad: clamp(20px, 4vw, 56px);
+  --r: 4px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--body);
+  font-size:var(--t-body);
+  line-height:1.6;
+  color:var(--ink);
+  background:var(--paper);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:999;
+  pointer-events:none; opacity:.07; mix-blend-mode:multiply;
+  background-image:var(--grain);
+}
+
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+
+/* ——— typography utilities */
+.display{font-family:var(--display);font-weight:400;line-height:.95;letter-spacing:-.025em}
+.serif{font-family:var(--display);font-weight:400}
+.eyebrow{
+  font-family:var(--body);font-size:var(--t-eyebrow);font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);
+}
+.meta{
+  font-family:var(--body);font-size:var(--t-meta);
+  color:var(--muted);
+}
+.num{
+  font-family:var(--display);font-feature-settings:"tnum","lnum";
+  color:var(--rust);
+}
+
+/* ——— container */
+.wrap{max-width:var(--wrap);margin:0 auto;padding-inline:var(--col-pad)}
+.rule{height:1px;background:var(--line);width:100%}
+.rule-strong{height:1px;background:var(--ink);width:100%}
+.sr-only{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+
+/* ——— top bar */
+.topbar{
+  border-bottom:1px solid var(--line);
+  background:var(--paper);
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:saturate(140%) blur(8px);
+}
+.topbar-row{
+  display:grid; grid-template-columns: auto 1fr auto;
+  align-items:center; gap:var(--s-5);
+  padding-block:var(--s-4);
+}
+.brand{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--display);font-weight:400;
+  font-size:1.18rem;letter-spacing:-.005em;color:var(--ink);
+}
+.brand img{width:auto;height:42px;display:block}
+.brand .wordmark{
+  display:inline-flex;flex-direction:column;line-height:1;gap:3px;
+}
+.brand .wordmark .name{font-family:var(--display);font-size:1.18rem;color:var(--ink);letter-spacing:-.01em}
+.brand .wordmark .tag{font-family:var(--body);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+.topnav{
+  display:flex;justify-content:center;gap:clamp(18px, 2.2vw, 36px);
+  font-size:.9rem;
+}
+.topnav a{
+  position:relative;color:var(--ink-soft);padding-block:4px;
+  transition:color .25s;
+  white-space:nowrap;
+}
+.topnav a::after{
+  content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;
+  background:var(--rust); transition:right .35s cubic-bezier(.2,.7,.3,1);
+}
+.topnav a:hover{color:var(--ink)}
+.topnav a:hover::after{right:0}
+
+.top-cta{display:flex;align-items:center;gap:var(--s-4)}
+.top-phone{font-size:.9rem;font-weight:500;color:var(--ink-soft);white-space:nowrap}
+.top-phone span{color:var(--muted);font-weight:400;margin-right:.4ch}
+
+/* ——— buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:.6ch;
+  padding:.95rem 1.5rem;border-radius:999px;
+  font-weight:500;font-size:.92rem;letter-spacing:.005em;
+  transition:transform .3s cubic-bezier(.2,.7,.3,1), background .25s, color .25s, border-color .25s;
+}
+.btn-ink{background:var(--ink);color:var(--paper)}
+.btn-ink:hover{background:var(--pine);transform:translateY(-1px)}
+.btn-rust{background:var(--rust-soft);color:var(--ink)}
+.btn-rust:hover{background:var(--rust);color:var(--white);transform:translateY(-1px)}
+.btn-line{border:1px solid var(--ink);color:var(--ink)}
+.btn-line:hover{background:var(--ink);color:var(--paper)}
+.btn-ghost{color:var(--ink);padding-left:0;padding-right:0}
+.btn-ghost .underline{position:relative;padding-bottom:3px}
+.btn-ghost .underline::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:currentColor;transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.3,1);
+}
+.btn-ghost:hover .underline::after{transform:scaleX(0)}
+.btn-ghost:hover{color:var(--rust)}
+.btn .arr{display:inline-block;transition:transform .3s cubic-bezier(.2,.7,.3,1)}
+.btn:hover .arr{transform:translateX(4px)}
+
+/* ============================================================
+   01 — HERO
+   ============================================================ */
+.hero{
+  padding-top:var(--s-7);
+  padding-bottom:var(--s-8);
+  border-bottom:1px solid var(--line);
+  position:relative;
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap:clamp(var(--s-7), 5vw, var(--s-9));
+  align-items:end;
+}
+.hero-left{position:relative}
+.chapter{
+  display:flex;align-items:center;gap:var(--s-3);
+  font-family:var(--body);font-size:.78rem;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:var(--s-6);
+}
+.chapter .seg{width:36px;height:1px;background:var(--ink);display:inline-block}
+.chapter .ord{color:var(--rust)}
+
+.hero h1{
+  font-family:var(--display);font-weight:400;
+  font-size:var(--t-h1);
+  line-height:1;
+  letter-spacing:-.03em;
+  color:var(--ink);
+  margin-bottom:var(--s-6);
+  padding-bottom:.06em;
+}
+.hero h1 .accent{
+  font-style:italic;color:var(--rust);
+}
+.hero h1 .ampersand{
+  font-style:italic;color:var(--muted);font-weight:300;
+}
+
+.hero-lede{
+  font-size:var(--t-lede);
+  color:var(--ink-soft);
+  max-width:50ch;
+  margin-bottom:var(--s-7);
+  line-height:1.5;
+}
+
+/* tee time widget */
+.teetime{
+  background:var(--paper);
+  border:1px solid var(--ink);
+  padding:var(--s-5);
+  display:grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap:var(--s-3);
+  align-items:end;
+  max-width:560px;
+  box-shadow:0 1px 0 var(--ink), 0 2px 0 var(--ink);
+}
+.teetime-head{
+  grid-column:1/-1;
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-bottom:1px solid var(--line);
+  padding-bottom:var(--s-3);
+  margin-bottom:var(--s-1);
+}
+.teetime-head h4{
+  font-family:var(--display);font-size:1.05rem;font-weight:400;color:var(--ink);
+}
+.teetime-head .live{
+  display:flex;align-items:center;gap:.5ch;
+  font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;
+}
+.teetime-head .live::before{
+  content:"";width:6px;height:6px;border-radius:50%;background:var(--moss);
+  box-shadow:0 0 0 3px rgb(20 104 66 / 0.35);
+  animation:pulse 2.2s infinite;
+}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 0 3px rgb(20 104 66 / 0.35)}
+  50%{box-shadow:0 0 0 6px rgb(20 104 66 / 0)}
+}
+.teefield{display:flex;flex-direction:column;gap:6px}
+.teefield label{
+  font-size:.66rem;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--muted);font-weight:500;
+}
+.teefield input, .teefield select{
+  background:transparent;border:0;border-bottom:1px solid var(--ink);
+  padding:.5rem 0;font-size:.95rem;color:var(--ink);font-family:var(--body);
+  outline:none;border-radius:0;
+}
+.teefield input:focus,.teefield select:focus{border-bottom-color:var(--rust)}
+.tee-go{
+  background:var(--ink);color:var(--paper);
+  padding:.7rem 1.05rem;font-weight:500;font-size:.85rem;
+  display:inline-flex;align-items:center;gap:.5ch;
+  transition:background .25s;
+}
+.tee-go:hover{background:var(--pine);color:var(--white)}
+
+.hero-right{position:relative;align-self:stretch}
+.hero-photo{
+  position:relative;
+  height:clamp(420px, 64vh, 720px);
+  overflow:hidden;
+  background:var(--paper-deep);
+}
+.hero-photo img{
+  width:100%;height:100%;object-fit:cover;
+  filter:saturate(.95) contrast(1.02);
+}
+.hero-caption{
+  position:absolute;
+  bottom:var(--s-5);left:var(--s-5);
+  background:var(--paper);
+  padding:var(--s-3) var(--s-4);
+  border:1px solid var(--ink);
+  max-width:300px;
+  font-size:.82rem;
+  color:var(--ink);
+  line-height:1.4;
+}
+.hero-caption .label{
+  font-size:.62rem;text-transform:uppercase;letter-spacing:.16em;color:var(--rust);
+  margin-bottom:4px;display:block;
+}
+.hero-corner{
+  position:absolute;top:var(--s-4);right:var(--s-4);
+  font-family:var(--display);font-style:italic;
+  font-size:2.2rem;color:var(--paper);
+  text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+
+/* hero footer band */
+.hero-band{
+  margin-top:var(--s-8);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  border-top:1px solid var(--ink);
+  border-bottom:1px solid var(--ink);
+}
+.hero-band > div{
+  padding:var(--s-5) 0;
+  border-right:1px solid var(--line);
+}
+.hero-band > div:last-child{border-right:0}
+.hero-band .k{
+  font-family:var(--display);font-size:1.05rem;color:var(--ink);
+}
+.hero-band .v{
+  font-size:.78rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.14em;
+  margin-top:4px;
+}
+
+/* ============================================================
+   Section pattern
+   ============================================================ */
+section{padding-block:clamp(64px, 8vw, 112px)}
+.sec-head{
+  display:grid;grid-template-columns:auto 1fr;
+  gap:clamp(var(--s-5),4vw,var(--s-8));
+  align-items:start;
+  margin-bottom:clamp(48px, 6vw, 72px);
+  border-top:1px solid var(--ink);
+  padding-top:var(--s-5);
+}
+.sec-head .label{
+  display:flex;flex-direction:column;gap:var(--s-2);
+  min-width:160px;
+}
+.sec-head .ord{
+  font-family:var(--display);font-style:italic;font-size:1.5rem;color:var(--rust);
+  font-feature-settings:"tnum","lnum";
+}
+.sec-head .name{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);font-weight:500;
+}
+.sec-head h2{
+  font-family:var(--display);font-weight:400;
+  font-size:var(--t-h2);line-height:.98;letter-spacing:-.025em;
+  color:var(--ink);max-width:18ch;
+}
+.sec-head h2 em{font-style:italic;color:var(--rust)}
+.sec-head .lede{
+  margin-top:var(--s-4);max-width:48ch;color:var(--ink-soft);
+  font-size:var(--t-lede);line-height:1.5;
+}
+
+/* ============================================================
+   02 — WHAT'S INCLUDED ("nine things")
+   ============================================================ */
+.nine{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:0;
+  border-top:1px solid var(--line);
+}
+.nine .item{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:var(--s-4);
+  padding:var(--s-6) var(--s-5) var(--s-6) 0;
+  border-bottom:1px solid var(--line);
+  border-right:1px solid var(--line);
+}
+.nine .item:nth-child(3n){border-right:0;padding-right:0}
+.nine .item:nth-child(3n+2){padding-inline:var(--s-5)}
+.nine .item:nth-child(3n+1){padding-right:var(--s-5)}
+.nine .num-big{
+  font-family:var(--display);font-style:italic;
+  font-size:2rem;color:var(--rust);line-height:1;
+  font-feature-settings:"tnum","lnum";
+  padding-top:2px;
+}
+.nine h4{
+  font-family:var(--display);font-weight:400;font-size:1.25rem;
+  color:var(--ink);margin-bottom:6px;letter-spacing:-.01em;
+}
+.nine p{
+  font-size:.94rem;line-height:1.55;color:var(--ink-soft);max-width:32ch;
+}
+
+/* ============================================================
+   03 — WHERE IT GOES (event types)
+   ============================================================ */
+.scenes{display:flex;flex-direction:column;gap:0}
+.scene{
+  display:grid;grid-template-columns:1fr 1fr;
+  align-items:stretch;
+  border-top:1px solid var(--line);
+}
+.scene:last-child{border-bottom:1px solid var(--line)}
+.scene-text{
+  padding:clamp(36px, 5vw, 64px) clamp(28px, 4vw, 48px) clamp(36px, 5vw, 64px) 0;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.scene-text .tag{
+  display:inline-flex;align-items:center;gap:.6ch;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.16em;color:var(--rust);
+  margin-bottom:var(--s-3);
+}
+.scene-text .tag .dot{width:6px;height:6px;border-radius:50%;background:var(--rust);display:inline-block}
+.scene-text h3{
+  font-family:var(--display);font-weight:400;font-size:var(--t-h3);
+  letter-spacing:-.02em;margin-bottom:var(--s-3);max-width:18ch;
+}
+.scene-text h3 em{font-style:italic;color:var(--rust)}
+.scene-text p{color:var(--ink-soft);max-width:42ch;font-size:1.02rem;line-height:1.55;margin-bottom:var(--s-4)}
+.scene-text .micro{
+  display:flex;gap:var(--s-5);flex-wrap:wrap;margin-bottom:var(--s-5);
+}
+.scene-text .micro div{font-size:.82rem;color:var(--muted)}
+.scene-text .micro span{display:block;color:var(--ink);font-weight:500;font-size:.92rem;margin-top:2px}
+
+.scene:nth-child(even) .scene-text{order:2;padding:clamp(36px, 5vw, 64px) 0 clamp(36px, 5vw, 64px) clamp(28px, 4vw, 48px)}
+.scene:nth-child(even) .scene-img{order:1}
+.scene-img{position:relative;overflow:hidden;min-height:460px;background:var(--paper-deep)}
+.scene-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.3,1)}
+.scene:hover .scene-img img{transform:scale(1.04)}
+.scene-img .index{
+  position:absolute;top:var(--s-4);left:var(--s-4);
+  font-family:var(--display);font-style:italic;font-size:2.4rem;color:var(--paper);
+  text-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.scene:nth-child(even) .scene-img .index{left:auto;right:var(--s-4)}
+
+/* ============================================================
+   04 — ON THE DAY (timeline)
+   ============================================================ */
+.day{
+  background:var(--pine-deep);
+  color:var(--paper);
+  margin-inline:calc(-1 * var(--col-pad));
+  padding-inline:var(--col-pad);
+  padding-block:clamp(64px, 8vw, 112px);
+}
+.day .sec-head{border-top-color:var(--paper);color:var(--paper)}
+.day .sec-head .name{color:rgb(255 255 255 / 0.72)}
+.day .sec-head h2{color:var(--paper)}
+.day .sec-head h2 em{color:var(--rust-soft)}
+.day .sec-head .lede{color:rgb(255 255 255 / 0.82)}
+.day .sec-head .ord{color:var(--rust-soft)}
+
+.timeline{
+  display:grid;grid-template-columns:repeat(4, 1fr);gap:0;
+  border-top:1px solid rgb(255 255 255 / 0.16);
+}
+.tl-step{
+  padding:var(--s-6) var(--s-4) var(--s-6) 0;
+  border-right:1px solid rgb(255 255 255 / 0.16);
+  position:relative;
+}
+.tl-step:last-child{border-right:0}
+.tl-step:nth-child(n+2){padding-left:var(--s-5)}
+.tl-when{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.16em;
+  color:var(--rust-soft);margin-bottom:var(--s-4);
+}
+.tl-step h4{
+  font-family:var(--display);font-size:1.4rem;font-weight:400;
+  color:var(--paper);margin-bottom:var(--s-2);letter-spacing:-.01em;
+}
+.tl-step p{color:rgb(255 255 255 / 0.78);font-size:.95rem;line-height:1.55;max-width:30ch}
+
+/* ============================================================
+   05 — RATES (pricing as a club rate card)
+   ============================================================ */
+.rates{
+  display:grid;grid-template-columns:repeat(3, 1fr);gap:0;
+  border-top:1px solid var(--ink);
+}
+.rate{
+  padding:clamp(32px, 4vw, 48px) var(--s-5) clamp(32px, 4vw, 48px) 0;
+  border-right:1px solid var(--line);
+  border-bottom:1px solid var(--ink);
+  display:flex;flex-direction:column;
+  transition:background .35s;
+}
+.rate:last-child{border-right:0;padding-right:0}
+.rate:nth-child(2){padding-inline:var(--s-5);background:var(--paper-deep)}
+.rate-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:var(--s-5);
+}
+.rate-head .ord{font-family:var(--display);font-style:italic;color:var(--rust);font-size:1.3rem}
+.rate-head .tag{
+  font-size:.68rem;text-transform:uppercase;letter-spacing:.16em;
+  color:var(--rust);font-weight:500;
+}
+.rate h3{
+  font-family:var(--display);font-weight:400;font-size:2rem;
+  color:var(--ink);letter-spacing:-.02em;
+  display:flex;align-items:baseline;gap:.5ch;
+}
+.rate h3 .dur{
+  font-size:.78rem;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.16em;font-family:var(--body);font-weight:500;
+}
+.rate .price{
+  font-family:var(--display);font-size:3.4rem;font-weight:400;
+  color:var(--ink);margin:var(--s-4) 0 var(--s-2);
+  letter-spacing:-.03em;line-height:1;
+}
+.rate .price .sub{
+  font-size:1.05rem;color:var(--muted);font-style:italic;margin-left:.3ch;
+}
+.rate .perk{
+  font-size:.95rem;color:var(--ink-soft);line-height:1.55;
+  margin-bottom:var(--s-5);max-width:34ch;
+}
+.rate ul{list-style:none;display:flex;flex-direction:column;margin-bottom:var(--s-6)}
+.rate li{
+  display:grid;grid-template-columns:auto 1fr;gap:var(--s-3);
+  padding:var(--s-3) 0;border-bottom:1px solid var(--line);
+  font-size:.9rem;color:var(--ink-soft);
+  align-items:baseline;
+}
+.rate li::before{
+  content:counter(rl, decimal-leading-zero);
+  counter-increment:rl;
+  font-family:var(--display);font-style:italic;color:var(--rust);
+  font-feature-settings:"tnum","lnum";font-size:.85rem;
+}
+.rate ul{counter-reset:rl}
+.rate .cta{margin-top:auto;display:inline-flex;align-items:baseline;gap:.5ch}
+.rate .cta a{
+  font-size:.92rem;font-weight:500;color:var(--ink);
+  border-bottom:1px solid var(--ink);padding-bottom:2px;
+  transition:color .25s, border-color .25s;
+}
+.rate .cta a:hover{color:var(--rust);border-color:var(--rust)}
+
+.rates-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:var(--s-5);font-size:.85rem;color:var(--muted);
+  gap:var(--s-5);flex-wrap:wrap;
+}
+
+/* ============================================================
+   COMPANIES
+   ============================================================ */
+.clients-section{
+  padding-block:clamp(48px, 6vw, 80px);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  background:var(--paper-deep);
+}
+.clients-band{
+  display:grid;
+  grid-template-columns:minmax(180px,.45fr) 1fr;
+  gap:clamp(var(--s-5), 5vw, var(--s-8));
+  align-items:start;
+}
+.clients-kicker{
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  color:var(--muted);
+  font-weight:500;
+}
+.clients-list{
+  overflow:hidden;
+  border-top:1px solid var(--ink);
+  border-bottom:1px solid var(--line);
+  position:relative;
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.clients-track{
+  display:flex;
+  width:max-content;
+  animation:clients-scroll 30s linear infinite;
+}
+.clients-list:hover .clients-track{animation-play-state:paused}
+@keyframes clients-scroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+.client-name{
+  min-height:96px;
+  min-width:clamp(180px, 18vw, 260px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:var(--s-4);
+  border-right:1px solid var(--line);
+  font-family:var(--display);
+  font-size:clamp(1.15rem, .95rem + .8vw, 1.55rem);
+  line-height:1.05;
+  letter-spacing:.01em;
+  color:var(--ink);
+}
+.client-name .small{
+  display:block;
+  margin-top:4px;
+  font-family:var(--body);
+  font-size:.62rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:600;
+}
+
+/* ============================================================
+   06 — PAST EVENTS (gallery, full-bleed)
+   ============================================================ */
+.gallery-section .wrap{padding-bottom:var(--s-7)}
+.gtabs{
+  display:flex;gap:0;margin-bottom:var(--s-7);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.ggrid-bleed{
+  width:100vw;position:relative;left:50%;margin-left:-50vw;
+  padding-inline:var(--col-pad);
+}
+.gtab{
+  flex:1;padding:var(--s-4);
+  font-size:.86rem;font-family:var(--body);font-weight:500;
+  color:var(--muted);
+  border-right:1px solid var(--line);
+  text-align:center;
+  transition:background .25s, color .25s;
+  position:relative;
+}
+.gtab:last-child{border-right:0}
+.gtab:hover{color:var(--ink);background:var(--paper-deep)}
+.gtab.active{color:var(--ink);background:var(--paper-deep)}
+.gtab.active::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--rust);
+}
+.gtab .c{font-style:italic;color:var(--rust);margin-right:.4ch;font-family:var(--display)}
+
+.ggrid{
+  display:grid;
+  grid-template-columns:repeat(12, 1fr);
+  gap:2px;
+  background:var(--ink);
+}
+.gcell{position:relative;overflow:hidden;background:var(--paper-deep)}
+.gcell img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform 1.4s cubic-bezier(.2,.7,.3,1);
+}
+.gcell:hover img{transform:scale(1.05)}
+.gcell .cap{
+  position:absolute;left:var(--s-3);bottom:var(--s-3);
+  background:var(--paper);padding:6px 10px;
+  font-size:.7rem;color:var(--ink);
+  opacity:0;transition:opacity .35s;
+}
+.gcell:hover .cap{opacity:1}
+.gcell.a{grid-column:span 7;aspect-ratio: 16/10}
+.gcell.b{grid-column:span 5;aspect-ratio: 4/5}
+.gcell.c{grid-column:span 4;aspect-ratio: 1/1}
+.gcell.d{grid-column:span 4;aspect-ratio: 1/1}
+.gcell.e{grid-column:span 4;aspect-ratio: 1/1}
+.gcell.f{grid-column:span 6;aspect-ratio: 3/2}
+.gcell.g{grid-column:span 6;aspect-ratio: 3/2}
+
+/* ============================================================
+   07 — A WORD FROM (testimonial — single, big, no fakery)
+   ============================================================ */
+.testimony{
+  display:grid;grid-template-columns:auto 1fr;
+  gap:clamp(var(--s-5), 4vw, var(--s-8));
+  align-items:start;
+}
+.testimony .quote-mark{
+  font-family:var(--display);font-style:italic;font-size:6rem;line-height:.8;color:var(--rust);
+}
+.testimony blockquote{
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(1.6rem, 1.1rem + 2.2vw, 2.7rem);
+  line-height:1.18;letter-spacing:-.02em;
+  color:var(--ink);
+  max-width:24ch;
+}
+.testimony blockquote em{font-style:italic;color:var(--rust)}
+.testimony cite{
+  display:block;margin-top:var(--s-5);
+  font-style:normal;font-size:.92rem;color:var(--ink-soft);
+}
+.testimony cite span{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.review-stack{display:flex;flex-direction:column;gap:var(--s-7)}
+.review-stack article + article{
+  border-top:1px solid var(--line);
+  padding-top:var(--s-6);
+}
+.review-stack article + article blockquote{
+  font-size:clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  line-height:1.28;
+  max-width:34ch;
+}
+.review-stack article + article cite{margin-top:var(--s-4)}
+
+.testimony-aside{
+  display:flex;flex-direction:column;gap:var(--s-5);
+}
+.testimony-aside .review-link{
+  display:inline-flex;align-items:center;gap:.6ch;
+  font-size:.9rem;color:var(--ink);font-weight:500;
+  padding:var(--s-3) var(--s-4);
+  background:var(--paper-deep);
+  border:1px solid var(--line);
+  max-width:34ch;
+  transition:color .25s,border-color .25s,background .25s;
+}
+.testimony-aside .review-link:hover{color:var(--rust);border-color:var(--rust);background:var(--paper)}
+
+/* ============================================================
+   08 — COMMON QUESTIONS
+   ============================================================ */
+.faq{
+  border-top:1px solid var(--ink);
+}
+.q{border-bottom:1px solid var(--line)}
+.q-btn{
+  width:100%;text-align:left;
+  display:grid;grid-template-columns:auto 1fr auto;gap:var(--s-5);
+  padding:var(--s-5) 0;
+  font-family:var(--display);font-weight:400;font-size:1.3rem;color:var(--ink);
+  letter-spacing:-.01em;
+  align-items:baseline;
+}
+.q-btn .num{
+  font-style:italic;color:var(--rust);
+  font-size:1rem;font-feature-settings:"tnum","lnum";
+}
+.q-btn .icon{
+  width:18px;height:18px;position:relative;flex:none;align-self:center;
+  transition:transform .35s cubic-bezier(.2,.7,.3,1);
+}
+.q-btn .icon::before,.q-btn .icon::after{
+  content:"";position:absolute;background:var(--ink);
+  transition:background .25s;
+}
+.q-btn .icon::before{left:0;right:0;top:8px;height:1px}
+.q-btn .icon::after{top:0;bottom:0;left:8px;width:1px;transition:transform .35s cubic-bezier(.2,.7,.3,1)}
+.q.open .q-btn .icon::after{transform:rotate(90deg)}
+.q.open .q-btn{color:var(--rust)}
+.q.open .q-btn .icon::before,.q.open .q-btn .icon::after{background:var(--rust)}
+.q-body{
+  display:grid;grid-template-rows:0fr;
+  transition:grid-template-rows .4s cubic-bezier(.2,.7,.3,1);
+}
+.q.open .q-body{grid-template-rows:1fr}
+.q-body > div{overflow:hidden}
+.q-body p{
+  padding:0 0 var(--s-5) calc(var(--s-5) + 2.4ch);
+  color:var(--ink-soft);font-size:1.02rem;line-height:1.6;max-width:68ch;
+}
+
+/* ============================================================
+   09 — RESERVE
+   ============================================================ */
+.reserve{
+  display:grid;grid-template-columns:1fr 1.2fr;gap:0;
+  border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
+  background:var(--paper);
+}
+.reserve-aside{
+  background:var(--pine-deep);color:var(--paper);
+  padding:clamp(40px, 5vw, 64px) clamp(28px, 3.5vw, 48px);
+  position:relative;
+  overflow:hidden;
+}
+.reserve-aside::after{
+  content:"";position:absolute;inset:0;
+  background-image:url("photos/Coorperate 7.jpg");
+  background-size:cover;background-position:center;
+  opacity:.18;z-index:0;
+}
+.reserve-aside > *{position:relative;z-index:1}
+.reserve-aside .ord{
+  font-family:var(--display);font-style:italic;color:var(--rust-soft);
+  font-size:1.4rem;margin-bottom:var(--s-3);
+}
+.reserve-aside h2{
+  font-family:var(--display);font-weight:400;font-size:var(--t-h2);line-height:.98;letter-spacing:-.025em;
+  margin-bottom:var(--s-4);
+}
+.reserve-aside h2 em{font-style:italic;color:var(--rust-soft)}
+.reserve-aside p{color:rgb(255 255 255 / 0.82);max-width:34ch;font-size:1.05rem;line-height:1.55;margin-bottom:var(--s-6)}
+.reserve-aside .contact{
+  display:flex;flex-direction:column;gap:var(--s-3);
+  padding-top:var(--s-5);border-top:1px solid rgb(255 255 255 / 0.16);
+}
+.reserve-aside .contact div{font-size:.86rem;color:rgb(255 255 255 / 0.78)}
+.reserve-aside .contact div span{display:block;color:var(--paper);font-family:var(--display);font-size:1.2rem;margin-top:2px}
+
+.reserve-form{padding:clamp(40px, 5vw, 64px) clamp(28px, 3.5vw, 48px)}
+.rf-head{
+  font-size:.74rem;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);
+  margin-bottom:var(--s-2);
+}
+.rf-title{
+  font-family:var(--display);font-weight:400;font-size:1.7rem;color:var(--ink);
+  margin-bottom:var(--s-6);letter-spacing:-.015em;
+}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);margin-bottom:var(--s-5)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{
+  font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);
+  font-weight:500;
+}
+.field input,.field select,.field textarea{
+  background:transparent;border:0;border-bottom:1px solid var(--line-strong);
+  padding:.7rem 0;font-size:1rem;color:var(--ink);
+  outline:none;border-radius:0;
+  transition:border-color .25s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--rust)}
+.field textarea{min-height:80px;resize:vertical;font-family:var(--body)}
+.field .err{color:var(--rust);font-size:.78rem}
+.form-error{
+  display:none;
+  color:var(--rust);
+  font-size:.86rem;
+  max-width:42ch;
+}
+.form-error.show{display:block}
+
+.rf-submit{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:var(--s-6);gap:var(--s-4);flex-wrap:wrap;
+}
+.rf-submit .note{font-size:.78rem;color:var(--muted);max-width:38ch}
+.privacy-note{
+  margin-top:var(--s-3);
+  font-size:.76rem;
+  color:var(--muted);
+  line-height:1.45;
+  max-width:58ch;
+}
+
+.rf-success{
+  display:none;padding:clamp(40px, 5vw, 64px) clamp(28px, 3.5vw, 48px);
+}
+.rf-success.show{display:flex;flex-direction:column;justify-content:center}
+.rf-success .ord{font-family:var(--display);font-style:italic;color:var(--rust);font-size:1.4rem;margin-bottom:var(--s-3)}
+.rf-success h3{font-family:var(--display);font-size:2.4rem;font-weight:400;letter-spacing:-.025em;margin-bottom:var(--s-3);max-width:18ch;line-height:.98}
+.rf-success p{color:var(--ink-soft);max-width:42ch;font-size:1.05rem;line-height:1.55;margin-bottom:var(--s-5)}
+.rf-success .summary{
+  display:flex;flex-direction:column;gap:var(--s-3);
+  padding-top:var(--s-5);border-top:1px solid var(--line);max-width:380px;
+}
+.rf-success .summary div{display:flex;justify-content:space-between;font-size:.92rem}
+.rf-success .summary div span:first-child{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;align-self:center}
+.rf-success .summary div span:last-child{color:var(--ink);font-weight:500}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{
+  background:var(--paper);
+  padding-block:var(--s-8) var(--s-6);
+  border-top:1px solid var(--line);
+}
+.foot{
+  display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:var(--s-7);
+}
+.foot-brand .brand{margin-bottom:var(--s-4)}
+.foot-brand p{color:var(--ink-soft);max-width:34ch;font-size:.95rem;line-height:1.55;margin-bottom:var(--s-5)}
+.foot h5{
+  font-size:.7rem;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);
+  margin-bottom:var(--s-4);font-weight:500;
+}
+.foot a, .foot span.line{
+  display:block;color:var(--ink-soft);font-size:.95rem;margin-bottom:8px;
+  transition:color .25s;
+}
+.foot a:hover{color:var(--rust)}
+.foot .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);margin-bottom:var(--s-4)}
+.foot .brand:hover{color:var(--ink)}
+.foot .brand img{width:auto;height:44px}
+.foot .social{display:flex;gap:var(--s-3);margin-top:var(--s-2)}
+.foot .social a{
+  width:36px;height:36px;display:grid;place-items:center;
+  border:1px solid var(--line-strong);border-radius:50%;margin-bottom:0;
+}
+.foot .social a:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.colophon{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--s-3);
+  margin-top:var(--s-7);padding-top:var(--s-5);
+  border-top:1px solid var(--line);
+  font-size:.78rem;color:var(--muted);
+}
+
+/* ============================================================
+   reveal on scroll
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .9s cubic-bezier(.2,.7,.3,1), transform .9s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============================================================
+   responsive
+   ============================================================ */
+@media (max-width: 1024px){
+  .hero-grid{grid-template-columns:1fr;gap:var(--s-7)}
+  .hero-right{order:-1}
+  .hero-photo{height:50vh;min-height:380px}
+  .nine{grid-template-columns:repeat(2,1fr)}
+  .nine .item,
+  .nine .item:nth-child(3n),
+  .nine .item:nth-child(3n+1),
+  .nine .item:nth-child(3n+2){
+    padding:var(--s-6) var(--s-5) var(--s-6) 0;
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .nine .item:nth-child(2n){border-right:0;padding-right:0;padding-left:var(--s-5)}
+  .timeline{grid-template-columns:repeat(2,1fr)}
+  .tl-step:nth-child(2n){border-right:0}
+  .rates{grid-template-columns:1fr;border-top:0}
+  .rate, .rate:last-child{border-right:0;border-bottom:1px solid var(--line);padding:var(--s-6) 0}
+  .rate:nth-child(2){background:transparent;padding-inline:0}
+  .clients-band{grid-template-columns:1fr;gap:var(--s-5)}
+  .client-name{min-width:220px}
+  .reserve{grid-template-columns:1fr}
+  .foot{grid-template-columns:1.4fr 1fr 1fr}
+  .ggrid{grid-template-columns:repeat(6,1fr)}
+  .gcell.a{grid-column:span 6;aspect-ratio:16/9}
+  .gcell.b,.gcell.c,.gcell.d,.gcell.e{grid-column:span 3;aspect-ratio:1/1}
+  .gcell.f,.gcell.g{grid-column:span 6;aspect-ratio:16/9}
+}
+@media (max-width: 740px){
+  .topbar-row{grid-template-columns:1fr;gap:var(--s-3)}
+  .topnav, .top-phone{display:none}
+  .top-cta .btn-ink{display:none}
+  .top-cta{display:none}
+  .brand img{height:38px}
+  .brand .wordmark .name{font-size:1.05rem}
+  .brand .wordmark .tag{font-size:.55rem}
+  .ggrid-bleed{padding-inline:0}
+  .hero{padding-top:var(--s-6)}
+  .chapter .seg{width:24px}
+  section{padding-block:var(--s-8)}
+  .sec-head{grid-template-columns:1fr;gap:var(--s-3)}
+  .sec-head h2{max-width:none}
+  .teetime{grid-template-columns:1fr;padding:var(--s-4)}
+  .hero-band{grid-template-columns:repeat(2,1fr)}
+  .hero-band > div:nth-child(2){border-right:0}
+  .hero-band > div:nth-child(1), .hero-band > div:nth-child(2){border-bottom:1px solid var(--line)}
+  .nine{grid-template-columns:1fr}
+  .nine .item, .nine .item:nth-child(3n){border-right:0;padding-right:0;padding-left:0}
+  .nine .item:nth-child(3n+2){padding-inline:0}
+  .scene{grid-template-columns:1fr}
+  .scene-text, .scene:nth-child(even) .scene-text{padding:var(--s-6) 0;order:2}
+  .scene:nth-child(even) .scene-img{order:1}
+  .scene-img{min-height:300px}
+  .timeline{grid-template-columns:1fr}
+  .tl-step{padding-left:0;border-right:0;border-bottom:1px solid rgb(255 255 255 / 0.16)}
+  .tl-step:nth-child(n+2){padding-left:0}
+  .reserve-aside, .reserve-form{padding:var(--s-7) var(--s-5)}
+  .row{grid-template-columns:1fr}
+  .testimony{grid-template-columns:1fr;gap:var(--s-4)}
+  .testimony .quote-mark{font-size:4rem}
+  .foot{grid-template-columns:1fr 1fr}
+  .foot-brand{grid-column:1/-1}
+  .ggrid{grid-template-columns:repeat(2,1fr)}
+  .gcell.a,.gcell.f,.gcell.g{grid-column:span 2}
+  .gcell.b,.gcell.c,.gcell.d,.gcell.e{grid-column:span 1}
+  .q-btn{font-size:1.05rem;grid-template-columns:auto 1fr auto}
+  .q-body p{padding-left:calc(2.4ch + var(--s-3))}
+  .gtab{padding:var(--s-3) var(--s-2);font-size:.78rem}
+  .gtab .c{display:none}
+  .hero-photo{height:60vh;min-height:340px}
+  .hero h1{font-size:clamp(2.6rem,12vw,3.6rem)}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition-duration:.001ms !important;animation-duration:.001ms !important}
+  .reveal{opacity:1;transform:none}
+  .clients-track{animation:none;flex-wrap:wrap;width:auto}
+  .clients-list{-webkit-mask-image:none;mask-image:none}
+  .client-name{flex:1 1 180px;border-bottom:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ TOP BAR -->
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <a href="#" class="brand" aria-label="Inside 9 Golf — home">
+      <img src="logo.png" alt="">
+      <span class="wordmark">
+        <span class="name">Inside 9</span>
+        <span class="tag">Mobile Golf · Willamette Valley &amp; beyond</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#included">Included</a>
+      <a href="#scenes">Settings</a>
+      <a href="#rates">Rates</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="top-cta">
+      <a href="tel:9715993956" class="top-phone"><span>Tel.</span>(971) 599-3956</a>
+      <a href="#reserve" class="btn btn-ink">Reserve <span class="arr">→</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================ 01 HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+
+      <div class="hero-left">
+        <div class="chapter">
+          <span class="seg"></span>
+          <span class="ord">№ 01</span>
+          <span>Inside 9 — A field guide</span>
+        </div>
+
+        <h1 class="display">
+          Bring the <span class="accent">back nine</span><br>
+          inside.
+        </h1>
+
+        <p class="hero-lede">
+          A premium, all-inclusive mobile golf simulator brought to your venue. Hundreds of world-class courses, professional launch-monitor tech, and our team running the whole show — start to finish.
+        </p>
+
+        <form class="teetime" id="teetime" onsubmit="return checkDate(event)">
+          <div class="teetime-head">
+            <h4>Check your date</h4>
+            <span class="live">Replies within 1 business day</span>
+          </div>
+          <div class="teefield">
+            <label for="tt-date">When</label>
+            <input id="tt-date" type="date" required>
+          </div>
+          <div class="teefield">
+            <label for="tt-type">What for</label>
+            <select id="tt-type" required>
+              <option value="">Select…</option>
+              <option>Wedding</option>
+              <option>Corporate event</option>
+              <option>Birthday / Party</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <button type="submit" class="tee-go">
+            Check availability <span class="arr">→</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="hero-right">
+        <figure class="hero-photo">
+          <img src="photos/Main 3.jpg" alt="Inside 9 mobile simulator set up outdoors at an event">
+          <span class="hero-corner">№9</span>
+          <figcaption class="hero-caption">
+            <span class="label">In your space today</span>
+            A back nine you'll never have to fly to.
+          </figcaption>
+        </figure>
+      </div>
+
+    </div>
+
+    <div class="hero-band">
+      <div>
+        <div class="k">All-inclusive</div>
+        <div class="v">Clubs · Balls · Staff</div>
+      </div>
+      <div>
+        <div class="k">≈60 min</div>
+        <div class="v">From arrival to first swing</div>
+      </div>
+      <div>
+        <div class="k">25′ × 18′ × 13′</div>
+        <div class="v">Standard footprint</div>
+      </div>
+      <div>
+        <div class="k">Indoors · Outdoors</div>
+        <div class="v">Venue flexible</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 02 WHAT'S INCLUDED -->
+<section id="included">
+  <div class="wrap">
+
+    <div class="sec-head reveal">
+      <div class="label">
+        <span class="ord">№ 02</span>
+        <span class="name">The format</span>
+      </div>
+      <div>
+        <h2>Nine things, <em>all included.</em></h2>
+        <p class="lede">The simulator is the headline — the rest is what turns it into an experience. Everything below comes with every booking, at every price tier, every time.</p>
+      </div>
+    </div>
+
+    <div class="nine reveal">
+      <div class="item">
+        <div class="num-big">01</div>
+        <div>
+          <h4>Name-brand clubs</h4>
+          <p>A full set — right-hand, left-hand, women's, and junior. Bring your own if you'd rather.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="num-big">02</div>
+        <div>
+          <h4>Real golf balls</h4>
+          <p>Premium golf balls calibrated to read true on the launch monitor. Tees included.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="num-big">03</div>
+        <div>
+          <h4>300+ world courses</h4>
+          <p>From Pebble Beach to St Andrews. Play a full round or jump between holes.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="num-big">04</div>
+        <div>
+          <h4>Pro launch monitor</h4>
+          <p>Real ball data and shot tracking — credible for the scratch golfer, friendly to the first-timer.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="num-big">05</div>
+        <div>
+          <h4>Skills challenges</h4>
+          <p>Closest-to-pin, long drive, target practice. Tournaments and side bets, if that's your thing.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="num-big">06</div>
+        <div>
+          <h4>Our team, onsite</h4>
+          <p>We stay to set up, run the rotation, and break it all down. You don't lift a finger.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="num-big">07</div>
+        <div>
+          <h4>Putting green</h4>
+          <p>A real-grass-feel putting station for guests waiting their turn. No extra charge.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="num-big">08</div>
+        <div>
+          <h4>Cornhole &amp; ladder golf</h4>
+          <p>Lawn games for the cousins, the kids, and the people who really aren't golfers.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="num-big">09</div>
+        <div>
+          <h4>Setup &amp; breakdown</h4>
+          <p>About an hour each way. We work around your run-of-show, not the other way around.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ 03 SETTINGS / SCENES -->
+<section id="scenes">
+  <div class="wrap">
+
+    <div class="sec-head reveal">
+      <div class="label">
+        <span class="ord">№ 03</span>
+        <span class="name">The settings</span>
+      </div>
+      <div>
+        <h2>Built for the moments<br>people <em>remember.</em></h2>
+        <p class="lede">One setup, three very different jobs. The simulator stays the same; what changes is the room, the run-of-show, and what we cue up on screen.</p>
+      </div>
+    </div>
+
+    <div class="scenes reveal">
+
+      <article class="scene">
+        <div class="scene-text">
+          <span class="tag"><span class="dot"></span>Weddings</span>
+          <h3>Something to do between the <em>ceremony and the dance floor.</em></h3>
+          <p>Set up just off the reception room. Guests rotate through during cocktail hour, swing past for a hole or two after dinner, and end the night already telling the story.</p>
+          <div class="micro">
+            <div>Popular pairing<span>Cocktail hour add-on</span></div>
+            <div>Best for<span>120+ guests</span></div>
+          </div>
+          <a href="#reserve" class="btn btn-ghost"><span class="underline">Plan the day</span> <span class="arr">→</span></a>
+        </div>
+        <div class="scene-img">
+          <span class="index">i.</span>
+          <img src="photos/Wedding 1.jpg" alt="Inside 9 wedding setup on a lawn near reception tents">
+        </div>
+      </article>
+
+      <article class="scene">
+        <div class="scene-text">
+          <span class="tag"><span class="dot"></span>Corporate</span>
+          <h3>Offsites and client days <em>people actually enjoy.</em></h3>
+          <p>Open it as a station all day, or run a tournament bracket. We can co-brand the experience with your company or sponsor logo across leaderboards, signage, scorecards, and photo moments.</p>
+          <div class="micro">
+            <div>Format<span>Open play · Bracket · Skills comp</span></div>
+            <div>Custom<span>Co-branded leaderboard &amp; signage</span></div>
+          </div>
+          <a href="#reserve" class="btn btn-ghost"><span class="underline">Book for the team</span> <span class="arr">→</span></a>
+        </div>
+        <div class="scene-img">
+          <span class="index">ii.</span>
+          <img src="photos/Coorperate 7.jpg" alt="Inside 9 corporate event setup with guests gathered around the simulator">
+        </div>
+      </article>
+
+      <article class="scene">
+        <div class="scene-text">
+          <span class="tag"><span class="dot"></span>Parties</span>
+          <h3>Backyards, bachelor parties, <em>and milestone birthdays.</em></h3>
+          <p>A driveway, a garage, a back lawn — we've set up in all of them. Small enough not to take over, big enough that no one's checking their phone.</p>
+          <div class="micro">
+            <div>Footprint<span>Smaller setup available</span></div>
+            <div>Vibe<span>Beer, brackets, bragging rights</span></div>
+          </div>
+          <a href="#reserve" class="btn btn-ghost"><span class="underline">Throw the party</span> <span class="arr">→</span></a>
+        </div>
+        <div class="scene-img">
+          <span class="index">iii.</span>
+          <img src="photos/Party 1.jpg" alt="Inside 9 lawn games set up for a party">
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 04 ON THE DAY -->
+<section class="day" id="day">
+  <div class="wrap">
+
+    <div class="sec-head reveal">
+      <div class="label">
+        <span class="ord">№ 04</span>
+        <span class="name">On the day</span>
+      </div>
+      <div>
+        <h2>How it actually <em>unfolds.</em></h2>
+        <p class="lede">No surprises on event day — here's the rhythm of every booking. Indoors or out, weekday or weekend, same calm sequence.</p>
+      </div>
+    </div>
+
+    <div class="timeline reveal">
+      <div class="tl-step">
+        <div class="tl-when">T − 90 min</div>
+        <h4>Arrival</h4>
+        <p>We pull up, walk the space with you, and confirm the position of the screen and putting green.</p>
+      </div>
+      <div class="tl-step">
+        <div class="tl-when">T − 60 min</div>
+        <h4>Setup</h4>
+        <p>Frame and screen up, monitor calibrated, clubs laid out, courses queued. About an hour, every time.</p>
+      </div>
+      <div class="tl-step">
+        <div class="tl-when">During event</div>
+        <h4>Play</h4>
+        <p>We run the rotation, swap courses on request, and quietly keep the line moving. You're hosting your event, not ours.</p>
+      </div>
+      <div class="tl-step">
+        <div class="tl-when">T + 0</div>
+        <h4>Breakdown</h4>
+        <p>Out clean in about an hour. We bag what we brought, leave the floor the way we found it.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ 05 RATES -->
+<section id="rates">
+  <div class="wrap">
+
+    <div class="sec-head reveal">
+      <div class="label">
+        <span class="ord">№ 05</span>
+        <span class="name">The rates</span>
+      </div>
+      <div>
+        <h2>Starting rates. <em>Built around your event.</em></h2>
+        <p class="lede">Simple starting points for planning. Final quotes depend on event length, location, timing, staffing needs, and any extra hours you want to add.</p>
+      </div>
+    </div>
+
+    <div class="rates reveal">
+
+      <article class="rate">
+        <div class="rate-head">
+          <span class="ord">i.</span>
+          <span class="tag">Most booked</span>
+        </div>
+        <h3>4 Hour <span class="dur">/ block</span></h3>
+        <div class="price">$1,750 <span class="sub">starting at</span></div>
+        <p class="perk">Our bread-and-butter format: long enough to anchor the event, easy to fit into almost any run-of-show.</p>
+        <ul>
+          <li>All-inclusive setup &amp; breakdown</li>
+          <li>Staffed by our team start to finish</li>
+          <li>All clubs, balls, lawn games included</li>
+        </ul>
+        <div class="cta"><a href="#reserve">Reserve a 4-hour block →</a></div>
+      </article>
+
+      <article class="rate">
+        <div class="rate-head">
+          <span class="ord">ii.</span>
+          <span class="tag">Extended day</span>
+        </div>
+        <h3>Full Day <span class="dur">/ event</span></h3>
+        <div class="price">$3,000 <span class="sub">starting at</span></div>
+        <p class="perk">For longer weddings, conferences, tournaments, and events that need the simulator open across the full schedule.</p>
+        <ul>
+          <li>Up to a full event day of play</li>
+          <li>Bracket / leaderboard support</li>
+          <li>Co-branded scorecards and event signage</li>
+          <li>On-site &amp; on-call staff included</li>
+        </ul>
+        <div class="cta"><a href="#reserve">Reserve a full day →</a></div>
+      </article>
+
+      <article class="rate">
+        <div class="rate-head">
+          <span class="ord">iii.</span>
+          <span class="tag">Flexible</span>
+        </div>
+        <h3>Multi-Day <span class="dur">/ custom events</span></h3>
+        <div class="price">Contact <span class="sub">for details</span></div>
+        <p class="perk">Built for conferences, employee events, client activations, and multi-day schedules that need a more custom setup.</p>
+        <ul>
+          <li>Flexible schedule, hours, and event footprint</li>
+          <li>Co-branded leaderboard, signage, and scorecards</li>
+          <li>Multi-day staffing and logistics quoted up front</li>
+        </ul>
+        <div class="cta"><a href="#reserve">Talk through the event →</a></div>
+      </article>
+
+    </div>
+
+    <div class="rates-foot">
+      <span>Starting rates shown · Final quote may include extra hours, travel, staffing, or event-specific logistics</span>
+      <span>Questions? <a href="tel:9715993956" style="text-decoration:underline;text-underline-offset:3px">(971) 599-3956</a></span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ COMPANIES -->
+<section class="clients-section" aria-label="Companies we've worked with.">
+  <div class="wrap">
+    <div class="clients-band reveal">
+      <div class="clients-kicker">Companies we've worked with.</div>
+      <div class="clients-list">
+        <div class="clients-track" aria-hidden="true">
+          <div class="client-name">Amazon</div>
+          <div class="client-name">Adidas</div>
+          <div class="client-name">Oregon State<span class="small">University</span></div>
+          <div class="client-name">Central<span class="small">High School</span></div>
+          <div class="client-name">Salem<span class="small">Convention Center</span></div>
+          <div class="client-name">Pihl<span class="small">Excavation</span></div>
+          <div class="client-name">Amazon</div>
+          <div class="client-name">Adidas</div>
+          <div class="client-name">Oregon State<span class="small">University</span></div>
+          <div class="client-name">Central<span class="small">High School</span></div>
+          <div class="client-name">Salem<span class="small">Convention Center</span></div>
+          <div class="client-name">Pihl<span class="small">Excavation</span></div>
+        </div>
+        <span class="sr-only">Amazon, Adidas, Oregon State University, Central High School, Salem Convention Center, Pihl Excavation</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 06 GALLERY -->
+<section id="gallery" class="gallery-section">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="label">
+        <span class="ord">№ 06</span>
+        <span class="name">Past events</span>
+      </div>
+      <div>
+        <h2>A small <em>photo essay.</em></h2>
+        <p class="lede">Real setups from real dates — weddings, offsites, parties, indoor and out. Filter by setting if you're looking for ideas that match yours.</p>
+      </div>
+    </div>
+
+    <div class="gtabs reveal" role="tablist">
+      <button class="gtab active" data-f="all"><span class="c">i.</span>All</button>
+      <button class="gtab" data-f="wed"><span class="c">ii.</span>Weddings</button>
+      <button class="gtab" data-f="corp"><span class="c">iii.</span>Corporate</button>
+      <button class="gtab" data-f="party"><span class="c">iv.</span>Parties</button>
+    </div>
+  </div>
+
+  <div class="ggrid-bleed">
+  <div class="ggrid reveal" id="ggrid">
+    <figure class="gcell a" data-c="corp">
+      <img src="photos/Coorperate 7.jpg" alt="Corporate guests gathered around the Inside 9 simulator">
+      <figcaption class="cap">Corporate event · indoor activation</figcaption>
+    </figure>
+    <figure class="gcell b" data-c="wed">
+      <img src="photos/Wedding 1.jpg" alt="Inside 9 wedding setup outside near reception tents">
+      <figcaption class="cap">Wedding · tented lawn</figcaption>
+    </figure>
+    <figure class="gcell c" data-c="party">
+      <img src="photos/Party 1.jpg" alt="Cornhole boards set up on grass">
+      <figcaption class="cap">Party · lawn games</figcaption>
+    </figure>
+    <figure class="gcell d" data-c="corp">
+      <img src="photos/Coorperate 5.jpeg" alt="Inside 9 team standing beside the corporate simulator setup">
+      <figcaption class="cap">Corporate event · team setup</figcaption>
+    </figure>
+    <figure class="gcell e" data-c="party">
+      <img src="photos/Party 3.jpeg" alt="Inside 9 simulator glowing during an evening party">
+      <figcaption class="cap">Party · evening play</figcaption>
+    </figure>
+    <figure class="gcell f" data-c="wed">
+      <img src="photos/Wedding 2.jpg" alt="Ladder golf set up outside at a wedding">
+      <figcaption class="cap">Wedding · lawn games</figcaption>
+    </figure>
+    <figure class="gcell g" data-c="corp">
+      <img src="photos/Coorperate 2.jpg" alt="Guest swinging inside the Inside 9 simulator">
+      <figcaption class="cap">Corporate event · simulator play</figcaption>
+    </figure>
+    <figure class="gcell c" data-c="corp">
+      <img src="photos/Coorperate 1.jpeg" alt="Inside 9 setup with putting green at a corporate event">
+      <figcaption class="cap">Corporate event · putting green</figcaption>
+    </figure>
+    <figure class="gcell d" data-c="corp">
+      <img src="photos/Coorperate 3.jpeg" alt="Inside 9 simulator set up outside a corporate venue">
+      <figcaption class="cap">Corporate event · outdoor venue</figcaption>
+    </figure>
+    <figure class="gcell e" data-c="corp">
+      <img src="photos/Coorperate 4.jpeg" alt="Inside 9 simulator setup under a covered event space">
+      <figcaption class="cap">Corporate event · covered patio</figcaption>
+    </figure>
+    <figure class="gcell f" data-c="corp">
+      <img src="photos/Coorperate 6.jpg" alt="Guests playing golf simulator in a corporate lobby">
+      <figcaption class="cap">Corporate event · lobby play</figcaption>
+    </figure>
+    <figure class="gcell g" data-c="party">
+      <img src="photos/Party 4.jpeg" alt="Inside 9 projected logo on an evening venue exterior">
+      <figcaption class="cap">Party · venue projection</figcaption>
+    </figure>
+    <figure class="gcell c" data-c="party">
+      <img src="photos/Main 4.jpeg" alt="Putting and lawn games set up outside">
+      <figcaption class="cap">Party · putting games</figcaption>
+    </figure>
+    <figure class="gcell d" data-c="party">
+      <img src="photos/Main 1.jpg" alt="Inside 9 event sign beside the simulator">
+      <figcaption class="cap">Party · event sign</figcaption>
+    </figure>
+    <figure class="gcell e" data-c="party">
+      <img src="photos/Main 2.jpg" alt="Inside 9 golf bags beside event signage">
+      <figcaption class="cap">Party · clubs ready</figcaption>
+    </figure>
+    <figure class="gcell f" data-c="party">
+      <img src="photos/Main 3.jpg" alt="Inside 9 mobile simulator set up outdoors">
+      <figcaption class="cap">Party · outdoor simulator</figcaption>
+    </figure>
+  </div>
+  </div>
+</section>
+
+<!-- ============================================================ 07 TESTIMONY -->
+<section id="testimony">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="label">
+        <span class="ord">№ 07</span>
+        <span class="name">A word from</span>
+      </div>
+      <div>
+        <h2>What guests <em>actually say.</em></h2>
+        <p class="lede">A few words from recent events — real moments from teams who brought Inside 9 into the room.</p>
+      </div>
+    </div>
+
+    <div class="testimony reveal">
+      <span class="quote-mark">"</span>
+      <div class="review-stack">
+        <article>
+          <blockquote>
+            We've had the opportunity to book with them for several events at Oregon State University, and we always know that we're going to have a <em>smooth and professional experience</em> while our event attendees have an amazing time.
+          </blockquote>
+          <cite>
+            Oregon State University
+            <span>Event partner</span>
+          </cite>
+        </article>
+        <article>
+          <blockquote>
+            We recently hosted Inside 9 Golf for an employee engagement activity at our Amazon facility and it was a huge hit! <em>We would highly recommend booking Inside 9 for your next corporate event.</em>
+          </blockquote>
+          <cite>
+            S Bowers
+            <span>Amazon PDX7</span>
+          </cite>
+        </article>
+      </div>
+      <div class="testimony-aside" style="grid-column:2/3;align-self:end;margin-top:var(--s-5)">
+        <a class="review-link" href="https://share.google/XrGDWsQg3Fts4sNDG" target="_blank" rel="noopener">Read Google reviews <span class="arr">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 08 FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="label">
+        <span class="ord">№ 08</span>
+        <span class="name">Common questions</span>
+      </div>
+      <div>
+        <h2>Things people <em>usually ask first.</em></h2>
+        <p class="lede">Anything else, we're a phone call away. We answer the line on weekdays and most weekends.</p>
+      </div>
+    </div>
+
+    <div class="faq reveal">
+      <div class="q">
+        <button class="q-btn" aria-expanded="false">
+          <span class="num">01</span>
+          <span>How much space do I need?</span>
+          <span class="icon"></span>
+        </button>
+        <div class="q-body"><div><p>A flat, level area of at least 25′ L × 18′ W × 13′ H. We also have a smaller setup for tighter spaces — driveways, single garages, smaller rooms. Just ask.</p></div></div>
+      </div>
+      <div class="q">
+        <button class="q-btn" aria-expanded="false">
+          <span class="num">02</span>
+          <span>What about weather?</span>
+          <span class="icon"></span>
+        </button>
+        <div class="q-body"><div><p>Our setup performs great even on the brightest summer days. Because the launch monitor is sensitive electronics, we just need to keep it out of rain — a tent, a garage, or indoors all work. Happy to plan the logistics with you.</p></div></div>
+      </div>
+      <div class="q">
+        <button class="q-btn" aria-expanded="false">
+          <span class="num">03</span>
+          <span>Do I need to provide any equipment?</span>
+          <span class="icon"></span>
+        </button>
+        <div class="q-body"><div><p>No. Inside 9 is fully all-inclusive — name-brand clubs (right, left, women's, junior), tees, balls, lawn games, the lot. Our team also stays onsite to keep everything running.</p></div></div>
+      </div>
+      <div class="q">
+        <button class="q-btn" aria-expanded="false">
+          <span class="num">04</span>
+          <span>Can guests bring their own clubs?</span>
+          <span class="icon"></span>
+        </button>
+        <div class="q-body"><div><p>Absolutely. The simulator is fully compatible with personal clubs and balls — if your guests are golfers, encourage it.</p></div></div>
+      </div>
+      <div class="q">
+        <button class="q-btn" aria-expanded="false">
+          <span class="num">05</span>
+          <span>I'm not really into golf. Is this still for me?</span>
+          <span class="icon"></span>
+        </button>
+        <div class="q-body"><div><p>It's actually one of our most repeated lines from guests. Inside 9 is a great entry point at every skill level — and if anyone wants a break, the putting green, cornhole, and ladder golf are all set up next to the simulator at no extra charge.</p></div></div>
+      </div>
+      <div class="q">
+        <button class="q-btn" aria-expanded="false">
+          <span class="num">06</span>
+          <span>How far do you travel?</span>
+          <span class="icon"></span>
+        </button>
+        <div class="q-body"><div><p>We serve the Willamette Valley and beyond. Travel is quoted transparently up front — never a surprise on the invoice.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 09 RESERVE -->
+<section id="reserve" style="padding-block:clamp(56px, 7vw, 96px)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="label">
+        <span class="ord">№ 09</span>
+        <span class="name">Reserve</span>
+      </div>
+      <div>
+        <h2>Hold your date.</h2>
+        <p class="lede">A short form below — usually back to you within one business day with confirmed availability, a firm quote, and a calendar invite to lock it in.</p>
+      </div>
+    </div>
+
+    <div class="reserve reveal">
+      <aside class="reserve-aside">
+        <div class="ord">№ 09 · i.</div>
+        <h2>The <em>shortest</em> way to a tee time.</h2>
+        <p>Tell us what you know — date, type of event, where it's happening. Don't know everything yet? Send what you've got and we'll pick up the rest on the phone.</p>
+        <div class="contact">
+          <div>Reach a person<span>(971) 599-3956</span></div>
+          <div>By email<span style="font-family:var(--body);font-size:1rem;letter-spacing:0">info@inside9golf.com</span></div>
+          <div>Service area<span style="font-family:var(--body);font-size:1rem;letter-spacing:0">Willamette Valley &amp; beyond</span></div>
+        </div>
+      </aside>
+
+      <form class="reserve-form" id="reserve-form" action="https://formspree.io/f/xqeokpgp" method="POST" onsubmit="return submitReserve(event)" novalidate>
+        <div class="rf-head">№ 09 · ii. — Request a date</div>
+        <h3 class="rf-title">Fill what you know.</h3>
+
+        <div class="row">
+          <div class="field"><label for="rf-name">Your name</label><input id="rf-name" name="name" type="text" required placeholder="First and last"></div>
+          <div class="field"><label for="rf-phone">Phone</label><input id="rf-phone" name="phone" type="tel" placeholder="(971) 000-0000"></div>
+        </div>
+        <div class="row">
+          <div class="field full"><label for="rf-email">Email</label><input id="rf-email" name="email" type="email" required placeholder="you@email.com"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="rf-date">Event date</label><input id="rf-date" name="event_date" type="date"></div>
+          <div class="field"><label for="rf-type">Event type</label>
+            <select id="rf-type" name="event_type">
+              <option value="">Select…</option>
+              <option>Wedding</option>
+              <option>Corporate event</option>
+              <option>Birthday / Party</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="rf-loc">City or ZIP</label><input id="rf-loc" name="location" type="text" placeholder="Salem, OR"></div>
+          <div class="field"><label for="rf-pkg">Package interest</label>
+            <select id="rf-pkg" name="package_interest">
+              <option value="">Not sure yet</option>
+              <option>4 Hour · $1,750</option>
+              <option>Full Day · $3,000</option>
+              <option>1 Week · Custom</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field full"><label for="rf-msg">Anything else?</label><textarea id="rf-msg" name="message" placeholder="Guest count, venue, indoor or outdoor, questions…"></textarea></div>
+        </div>
+        <input type="hidden" name="_subject" value="New Inside 9 booking request">
+
+        <div class="rf-submit">
+          <button class="btn btn-rust" type="submit">Send the request <span class="arr">→</span></button>
+          <span class="note">Your request goes straight to the Inside 9 team.</span>
+          <span class="form-error" id="rf-error">Something went wrong. Please call or email us directly and we'll get you sorted.</span>
+        </div>
+        <p class="privacy-note">Your details are used only to respond to your Inside 9 request. We do not sell or share your contact information.</p>
+      </form>
+
+      <div class="rf-success" id="rf-success">
+        <div class="ord">№ 09 · iii.</div>
+        <h3>Request received. We'll be in touch.</h3>
+        <p>You'll hear back within one business day with availability and a quote — usually with a couple of options for time blocks and add-ons.</p>
+        <div class="summary" id="rf-summary"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="foot-brand">
+        <a href="#" class="brand">
+          <img src="logo.png" alt="">
+          <span class="wordmark">
+            <span class="name">Inside 9</span>
+            <span class="tag">Mobile Golf · Willamette Valley &amp; beyond</span>
+          </span>
+        </a>
+        <p>A premium, all-inclusive mobile golf simulator experience, brought right to your venue across the Willamette Valley and beyond.</p>
+        <a href="#reserve" class="btn btn-line">Reserve a date <span class="arr">→</span></a>
+      </div>
+      <div>
+        <h5>Sections</h5>
+        <a href="#included">What's included</a>
+        <a href="#scenes">Settings</a>
+        <a href="#rates">Rates</a>
+        <a href="#gallery">Past events</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div>
+        <h5>Contact</h5>
+        <a href="tel:9715993956">(971) 599-3956</a>
+        <a href="mailto:info@inside9golf.com">info@inside9golf.com</a>
+        <span class="line">Mon–Sun · 9a–8p PT</span>
+      </div>
+      <div>
+        <h5>Follow along</h5>
+        <div class="social">
+          <a href="https://www.instagram.com/inside9golf/" target="_blank" rel="noopener" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="8" cy="8" r="2.8"/><circle cx="11.5" cy="4.5" r=".7" fill="currentColor" stroke="none"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=100088341647576" target="_blank" rel="noopener" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M9 6h2V3.5H9c-1.4 0-2.5 1.1-2.5 2.5V8H5v2.5h1.5V15h2.5v-4.5h2L11.5 8H9V6.5c0-.3.2-.5.5-.5z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© 2026 Inside 9 Golf · All rights reserved</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* reveal-on-scroll */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  /* hero reveals immediately */
+  document.querySelectorAll('.hero .reveal').forEach(el => el.classList.add('in'));
+
+  /* faq */
+  document.querySelectorAll('.q-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.q').forEach(q => {
+        q.classList.remove('open');
+        q.querySelector('.q-btn').setAttribute('aria-expanded', 'false');
+      });
+      if (!wasOpen) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  /* gallery filter */
+  const tabs = document.querySelectorAll('.gtab');
+  const cells = document.querySelectorAll('#ggrid .gcell');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const f = tab.dataset.f;
+      cells.forEach(c => {
+        const show = f === 'all' || c.dataset.c === f;
+        c.style.display = show ? '' : 'none';
+      });
+    });
+  });
+
+  /* tee-time widget — jumps to reserve with date prefilled */
+  function checkDate(e){
+    e.preventDefault();
+    const d = document.getElementById('tt-date').value;
+    const t = document.getElementById('tt-type').value;
+    if (d) document.getElementById('rf-date').value = d;
+    if (t) document.getElementById('rf-type').value = t;
+    document.getElementById('reserve').scrollIntoView({behavior:'smooth', block:'start'});
+    setTimeout(() => document.getElementById('rf-name').focus(), 700);
+    return false;
+  }
+
+  /* reserve form email submit */
+  async function submitReserve(e){
+    e.preventDefault();
+    const form = document.getElementById('reserve-form');
+    const submit = form.querySelector('button[type="submit"]');
+    const error = document.getElementById('rf-error');
+    const name = document.getElementById('rf-name');
+    const email = document.getElementById('rf-email');
+    let ok = true;
+    error.classList.remove('show');
+    [name, email].forEach(f => {
+      f.style.borderBottomColor = '';
+      if (!f.value.trim() || !f.checkValidity()) { f.style.borderBottomColor = 'var(--rust)'; ok = false; }
+    });
+    if (!ok) return false;
+
+    const summary = document.getElementById('rf-summary');
+    const d = document.getElementById('rf-date').value;
+    const t = document.getElementById('rf-type').value;
+    const p = document.getElementById('rf-pkg').value;
+
+    submit.disabled = true;
+    submit.dataset.label = submit.innerHTML;
+    submit.innerHTML = 'Sending…';
+
+    try {
+      const res = await fetch(form.action, {
+        method: form.method,
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!res.ok) throw new Error('Form submission failed');
+    } catch (err) {
+      submit.disabled = false;
+      submit.innerHTML = submit.dataset.label;
+      error.classList.add('show');
+      return false;
+    }
+
+    summary.innerHTML = `
+      ${name.value ? `<div><span>Name</span><span>${escapeHtml(name.value)}</span></div>` : ''}
+      ${email.value ? `<div><span>Email</span><span>${escapeHtml(email.value)}</span></div>` : ''}
+      ${d ? `<div><span>Date</span><span>${escapeHtml(d)}</span></div>` : ''}
+      ${t ? `<div><span>Event</span><span>${escapeHtml(t)}</span></div>` : ''}
+      ${p ? `<div><span>Package</span><span>${escapeHtml(p)}</span></div>` : ''}
+    `;
+    document.getElementById('reserve-form').style.display = 'none';
+    document.querySelector('.reserve-aside').style.display = 'none';
+    const ok2 = document.getElementById('rf-success');
+    ok2.classList.add('show');
+    ok2.style.gridColumn = '1 / -1';
+    ok2.scrollIntoView({behavior:'smooth', block:'start'});
+    return false;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+</script>
+
+</body>
+</html>
